@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zoho CRM</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;600;700&display=swap');
+
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #1c2330;
+      --border: #30363d;
+      --accent: #00d4aa;
+      --text: #e6edf3;
+      --muted: #7d8590;
+      --green: #3fb950;
+      --red: #f85149;
+      --blue: #58a6ff;
+      --warn: #f0a030;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top bar */
+    .topbar {
+      background: #1a1f2e;
+      border-bottom: 1px solid #2d3450;
+      padding: 0 16px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .zoho-logo {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #4a9eff;
+    }
+
+    .znav {
+      display: flex;
+      gap: 2px;
+      margin-left: 8px;
+    }
+
+    .zn {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .zn:hover,
+    .zn.active {
+      background: rgba(74, 158, 255, 0.12);
+      color: var(--blue);
+    }
+
+    .topbar-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      width: 180px;
+    }
+
+    /* Body */
+    .app-body {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 52px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .sicon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .sicon:hover,
+    .sicon.active {
+      background: rgba(0, 212, 170, 0.1);
+      color: var(--accent);
+    }
+
+    .sdiv {
+      width: 24px;
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
+
+    /* CRM Content */
+    .crm-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background: var(--bg);
+    }
+
+    .crm-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .crm-header h2 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 2px;
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .tab {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .tab.active {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    /* Screen pop Modal */
+    .sp-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(3px);
+      z-index: 1000;
+      display: none;
+    }
+
+    .sp-backdrop.visible {
+      display: block;
+    }
+
+    .screen-pop {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 450px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      display: none;
+      flex-direction: column;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
+      z-index: 1001;
+    }
+
+    .screen-pop.visible {
+      display: flex;
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -45%) scale(0.9);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+
+    .sp-banner {
+      background: rgba(63, 185, 80, 0.1);
+      border: 1px solid rgba(63, 185, 80, 0.3);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--green);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sp-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sp-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1a3a5a, #0d2a3a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--blue);
+    }
+
+    .sp-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .sp-field {
+      background: var(--surface2);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .sp-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .sp-value {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .sp-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-sp {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-sp.primary {
+      background: linear-gradient(135deg, var(--accent), #0099ff);
+      color: #000;
+      border: none;
+    }
+
+    /* Call log */
+    .call-log {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .call-log.visible {
+      display: block;
+    }
+
+    .log-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .log-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .log-row:last-child {
+      border-bottom: none;
+    }
+
+    .log-key {
+      color: var(--muted);
+    }
+
+    .log-val {
+      font-family: monospace;
+      font-weight: 600;
+    }
+
+    /* Zoho List View Table */
+    .zoho-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      color: #333;
+      font-size: 13px;
+      border: 1px solid #e0e0e0;
+    }
+
+    .zoho-table th {
+      background: #f4f5f7;
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 600;
+      color: #555;
+      border-bottom: 1px solid #ddd;
+      border-right: 1px solid #eee;
+    }
+
+    .zoho-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eee;
+      border-right: 1px solid #eee;
+      vertical-align: middle;
+    }
+
+    .zoho-table tr:hover {
+      background: #f9f9fb;
+    }
+
+    .c-name-col {
+      color: #0052cc;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .c-name-col:hover {
+      text-decoration: underline;
+    }
+
+    .phone-cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* The "Pop" click to dial button */
+    .phone-hover-btn {
+      display: none;
+      background: #3fb950;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .phone-cell:hover .phone-hover-btn {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .phone-hover-btn:hover {
+      background: #2ea043;
+    }
+
+    /* Zoho Realistic Sidebar */
+    .sidebar {
+      width: 200px;
+      background: #1a2238;
+      /* Dark blue */
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      color: #9ba4b5;
+      font-size: 13px;
+      overflow-y: auto;
+    }
+
+    .sb-header {
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .sb-item {
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .sb-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .sb-item.active {
+      background: #234280;
+      /* Highlight blue */
+      color: #fff;
+      border-left: 3px solid #4a9eff;
+    }
+
+    .sb-icon {
+      font-size: 16px;
+      width: 20px;
+      text-align: center;
+    }
+
+    /* Change overall CRM background to white to match real Zoho */
+    .crm-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background: #fff;
+      color: #333;
+    }
+
+    .crm-header h2 {
+      color: #333;
+    }
+
+    .tab {
+      color: #666;
+    }
+
+    .tab.active {
+      background: #e0e0e0;
+      color: #333;
+    }
+
+    /* 8x8 floating iframe panel */
+    .widget-panel {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      width: 360px;
+      height: 650px;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      display: none;
+      flex-direction: column;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      z-index: 1000;
+    }
+
+    .widget-panel.open {
+      display: flex;
+    }
+
+    #widget-iframe {
+      width: 100%;
+      flex: 1;
+      border: none;
+      background: #fff;
+    }
+
+    /* Telephony floating button */
+    .phone-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 48px;
+      height: 32px;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #d11222;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      z-index: 998;
+    }
+
+    .phone-btn:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Chrome Notification */
+    .chrome-notification {
+      position: fixed;
+      bottom: -150px;
+      right: 20px;
+      width: 320px;
+      background: #202124;
+      color: #fff;
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+      z-index: 10000;
+      transition: bottom 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .chrome-notification.show {
+      bottom: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-body">
+
+    <!-- Left Sidebar removed for direct Zoho CRM Web Tab embedding -->
+
+    <!-- CRM Main Content -->
+    <div class="crm-content">
+      <div class="crm-header">
+        <h2 style="color:#333;">Contacts</h2>
+        <div class="tabs">
+          <div class="tab active" style="color:#333;">All Contacts</div>
+          <div class="tab">Recent</div>
+          <div class="tab">My Contacts</div>
+        </div>
+      </div>
+
+      <!-- Contact Detail View (Simulates the CRM navigating to the record) -->
+      <div class="contact-detail-view" id="contact-detail-view"
+        style="display: none; background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 24px;">
+        <div
+          style="display: flex; align-items: center; gap: 20px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid #eee;">
+          <div class="sp-avatar" id="detail-initials"
+            style="width: 70px; height: 70px; font-size: 24px; background: #1a56db; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+            DR</div>
+          <div>
+            <h1 style="font-size: 24px; margin-bottom: 4px; color:#333;" id="detail-name">Deeksha Rai</h1>
+            <div style="color: #666; font-size: 14px;">Lead · Acme Corporation</div>
+          </div>
+          <div style="margin-left: auto; display: flex; gap: 10px;">
+            <button
+              style="background: #f4f5f7; border: 1px solid #ddd; color: #333; padding: 8px 16px; border-radius: 6px; cursor: pointer;">Send
+              Email</button>
+            <button
+              style="background: #f4f5f7; border: 1px solid #ddd; color: #333; padding: 8px 16px; border-radius: 6px; cursor: pointer;">Edit</button>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+          <div style="background: #f9f9fb; border: 1px solid #eee; border-radius: 10px; padding: 20px;">
+            <h3 style="margin-bottom: 16px; font-size: 14px; color: #555; text-transform: uppercase;">Contact
+              Information</h3>
+            <div style="margin-bottom: 12px;"><span style="color: #666; font-size: 12px;">Phone</span>
+              <div style="font-size: 14px; font-weight: 600; color:#333;" id="detail-phone">+91 87070 09724</div>
+            </div>
+            <div style="margin-bottom: 12px;"><span style="color: #666; font-size: 12px;">Email</span>
+              <div style="font-size: 14px; font-weight: 600; color:#333;">contact@example.com</div>
+            </div>
+            <div style="margin-bottom: 12px;"><span style="color: #666; font-size: 12px;">Lead Source</span>
+              <div style="font-size: 14px; font-weight: 600; color:#333;">8x8 Inbound Call</div>
+            </div>
+          </div>
+          <div style="background: #f9f9fb; border: 1px solid #eee; border-radius: 10px; padding: 20px;">
+            <h3 style="margin-bottom: 16px; font-size: 14px; color: #555; text-transform: uppercase;">Recent Activity
+            </h3>
+            <div style="font-size: 13px; color: #666;">No recent activity. An activity log will be created after this
+              call ends.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calls Module Detail View (Simulates screenshot perfectly) -->
+      <div class="calls-module-view" id="calls-module-view"
+        style="display: none; background: #fff; padding: 10px 30px;">
+        <!-- Header -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px;">
+          <div style="display: flex; align-items: center; gap: 16px;">
+            <span style="font-size: 20px; color: #666; cursor: pointer;">←</span>
+            <div>
+              <h1
+                style="font-size: 22px; font-weight: 600; color: #111; margin-bottom: 4px; display: flex; align-items: center; gap: 8px;">
+                📞 <span id="call-mod-title">Unknown</span>
+              </h1>
+              <div style="font-size: 13px; color: #0052cc; cursor: pointer;">🏷 Add Tags</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button
+              style="color: #0052cc; background: none; border: none; cursor: pointer; font-size: 13px; font-weight: 500;">✨
+              Generate Summary</button>
+            <button
+              style="border: 1px solid #ddd; background: #fff; padding: 4px 12px; border-radius: 4px; cursor: pointer;">•••</button>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 40px;">
+          <!-- Left Column: Fields -->
+          <div style="flex: 2;">
+            <div style="display: grid; grid-template-columns: 150px 1fr; gap: 20px 10px; font-size: 13px;">
+              <div style="color: #666; text-align: right;">Call For</div>
+              <div style="color: #333;">—</div>
+              <div style="color: #666; text-align: right;">Related To</div>
+              <div style="color: #333;">—</div>
+              <div style="color: #666; text-align: right;">From Number</div>
+              <div style="color: #333;" id="call-mod-from">—</div>
+              <div style="color: #666; text-align: right;">To Number</div>
+              <div style="color: #333;">—</div>
+              <div style="color: #666; text-align: right;">Call Type</div>
+              <div style="color: #333;">Inbound</div>
+              <div style="color: #666; text-align: right;">Call Start Time</div>
+              <div style="color: #333;" id="call-mod-start">Jun 3, 2025 05:18 PM</div>
+              <div style="color: #666; text-align: right;">Call Duration</div>
+              <div style="color: #333;" id="call-mod-dur">00:12</div>
+              <div style="color: #666; text-align: right;">Call Owner</div>
+              <div style="color: #333;">8x8</div>
+
+              <div
+                style="color: #666; text-align: right; display: flex; align-items: center; justify-content: flex-end;">
+                Subject</div>
+              <div><input type="text" id="call-mod-subject" value="Call with 2093405985"
+                  style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; color: #333;">
+              </div>
+
+              <div style="color: #666; text-align: right;">Created By</div>
+              <div>
+                <div style="color: #333;">8x8</div>
+                <div style="color: #888; font-size: 11px;">Tue, 3 Jun 2025 05:19 PM</div>
+              </div>
+
+              <div style="color: #666; text-align: right;">Modified By</div>
+              <div>
+                <div style="color: #333;">8x8</div>
+                <div style="color: #888; font-size: 11px;">Tue, 3 Jun 2025 05:19 PM</div>
+              </div>
+
+              <div style="color: #666; text-align: right;">Voice Recording</div>
+              <div style="color: #333;">—</div>
+              <div style="color: #666; text-align: right;">Telephony External ID</div>
+              <div style="color: #333;">—</div>
+            </div>
+          </div>
+
+          <!-- Right Column: History -->
+          <div style="flex: 1; border-left: 1px solid #eee; padding-left: 30px;">
+            <div
+              style="font-size: 14px; font-weight: 600; color: #333; margin-bottom: 20px; border-bottom: 2px solid #0052cc; display: inline-block; padding-bottom: 4px;">
+              History</div>
+
+            <div style="margin-bottom: 24px; font-size: 13px; color: #444; line-height: 1.5;">
+              Entered the Path Finder <span style="color: #0052cc; cursor: pointer;">Sales Journey (Default
+                PathFinder)</span> with state <b>Call Created</b> by touchpoint <b>Create</b> of Path Finder
+            </div>
+
+            <div style="font-size: 13px; color: #444; line-height: 1.5;">
+              Call added - <span style="color: #0052cc; cursor: pointer;" id="call-mod-hist">Call with
+                2093405985</span><br>
+              <span style="color: #666;">by 8x8 Jun 3, 2025</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contacts Table View -->
+      <div class="contact-grid" style="display: block;">
+        <table class="zoho-table">
+          <thead>
+            <tr>
+              <th style="width: 40px;"><input type="checkbox"></th>
+              <th>Contact Name</th>
+              <th>Account Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Contact Owner</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td class="c-name-col">Deeksha Rai</td>
+              <td>Acme Corporation</td>
+              <td>deeksha@acme.com</td>
+              <td class="phone-cell">
+                <span>+91 87070 09724</span>
+                <button class="phone-hover-btn" onclick="dialContact('Deeksha Rai','+91 87070 09724','DR')">📞
+                  Call</button>
+              </td>
+              <td>Admin</td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td class="c-name-col">Contact 2</td>
+              <td>Acme Corporation</td>
+              <td>contact2@acme.com</td>
+              <td class="phone-cell">
+                <span>+91 91135 80200</span>
+                <button class="phone-hover-btn" onclick="dialContact('Contact 2','+91 91135 80200','C2')">📞
+                  Call</button>
+              </td>
+              <td>Admin</td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td class="c-name-col">Amit Verma</td>
+              <td>CloudBase India</td>
+              <td>amit.v@cloudbase.in</td>
+              <td class="phone-cell">
+                <span>+91 76543 21098</span>
+                <button class="phone-hover-btn" onclick="dialContact('Amit Verma','+91 76543 21098','AV')">📞
+                  Call</button>
+              </td>
+              <td>Admin</td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td class="c-name-col">Sneha Patel</td>
+              <td>BrightFuture Corp</td>
+              <td>sneha@brightfuture.com</td>
+              <td class="phone-cell">
+                <span>+91 65432 10987</span>
+                <button class="phone-hover-btn" onclick="dialContact('Sneha Patel','+91 65432 10987','SP')">📞
+                  Call</button>
+              </td>
+              <td>Sales Rep</td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td class="c-name-col">Rahul Sharma</td>
+              <td>TechNova Solutions</td>
+              <td>rahul.s@technova.com</td>
+              <td class="phone-cell">
+                <span>+91 98765 43210</span>
+                <button class="phone-hover-btn" onclick="dialContact('Rahul Sharma','+91 98765 43210','RS')">📞
+                  Call</button>
+              </td>
+              <td>Sales Rep</td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td class="c-name-col">Priya Kumar</td>
+              <td>Global Logistics</td>
+              <td>priya.k@global.in</td>
+              <td class="phone-cell">
+                <span>+91 87654 32109</span>
+                <button class="phone-hover-btn" onclick="dialContact('Priya Kumar','+91 87654 32109','PK')">📞
+                  Call</button>
+              </td>
+              <td>Admin</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8x8 Widget loaded via iframe (Looks like a real Chrome Window!) -->
+  <div class="widget-panel" id="widget-container">
+    <div class="chrome-titlebar" id="widget-header">
+      <div class="chrome-title-left">
+        <!-- Fake Chrome Logo using CSS -->
+        <div
+          style="width:14px; height:14px; border-radius:50%; border:2px solid #ea4335; position:relative; background:#fbbc05; box-sizing:border-box;">
+          <div
+            style="width:5px; height:5px; background:#4285f4; border-radius:50%; position:absolute; top:2px; left:2px;">
+          </div>
+          <div
+            style="width:4px; height:4px; background:#34a853; position:absolute; bottom:-2px; right:-1px; border-radius:50%;">
+          </div>
+        </div>
+        8x8 Integration - Google Chrome
+      </div>
+      <div class="chrome-window-controls">
+        <span style="cursor:pointer">─</span>
+        <span style="cursor:pointer">□</span>
+        <span style="cursor:pointer"
+          onclick="document.getElementById('widget-container').classList.remove('open')">✕</span>
+      </div>
+    </div>
+    <iframe id="widget-iframe" src="index.html" title="8x8 Contact Center Widget"></iframe>
+  </div>
+
+  <!-- Chrome Notification UI (Fake popup exactly like screenshot) -->
+  <div class="chrome-notification" id="chrome-notification">
+    <div
+      style="width:28px; height:28px; border-radius:4px; display:flex; align-items:center; justify-content:center; overflow:hidden; background:#fff; flex-shrink:0;">
+      <div
+        style="width:16px; height:16px; border-radius:50%; border:3px solid #ea4335; position:relative; background:#fbbc05; box-sizing:border-box;">
+        <div
+          style="width:6px; height:6px; background:#4285f4; border-radius:50%; position:absolute; top:2px; left:2px;">
+        </div>
+        <div
+          style="width:4px; height:4px; background:#34a853; position:absolute; bottom:-3px; right:-1px; border-radius:50%;">
+        </div>
+      </div>
+    </div>
+    <div style="flex:1;">
+      <div style="font-size:12px; font-weight:600; margin-bottom:2px; display:flex; align-items:center; gap:6px;">
+        Google Chrome <span style="font-size:10px; font-weight:normal; color:#aaa; margin-left:auto; cursor:pointer;"
+          onclick="document.getElementById('chrome-notification').classList.remove('show')">✕</span>
+      </div>
+      <div style="font-size:13px; font-weight:600; color:#e8eaed; display:flex; align-items:center; gap:6px;">
+        <span style="background:#c1f72c; color:#000; padding:1px 4px; border-radius:3px; font-size:11px;">8x8</span>
+        Pat Lee - (209) 340-5985
+      </div>
+      <div style="font-size:12px; font-weight:400; color:#9aa0a6;">Incoming call</div>
+    </div>
+  </div>
+
+  <!-- Telephony floating button -->
+  <div class="phone-btn" onclick="openWidgetPopup()">8x8</div>
+
+  </div>
+
+  <script>
+    // Make the fake Chrome window draggable
+    const widgetPanel = document.getElementById('widget-container');
+    const widgetHeader = document.getElementById('widget-header');
+
+    let isDragging = false;
+    let currentX;
+    let currentY;
+    let initialX;
+    let initialY;
+    let xOffset = 20; // Default position from left
+    let yOffset = 100; // Default position from top
+
+    widgetHeader.addEventListener('mousedown', dragStart);
+    document.addEventListener('mousemove', drag);
+    document.addEventListener('mouseup', dragEnd);
+
+    function dragStart(e) {
+      initialX = e.clientX - xOffset;
+      initialY = e.clientY - yOffset;
+      if (e.target === widgetHeader || e.target.parentElement === widgetHeader || e.target.parentElement.parentElement === widgetHeader) {
+        isDragging = true;
+        widgetHeader.style.cursor = 'grabbing';
+      }
+    }
+
+    function drag(e) {
+      if (isDragging) {
+        e.preventDefault();
+        currentX = e.clientX - initialX;
+        currentY = e.clientY - initialY;
+        xOffset = currentX;
+        yOffset = currentY;
+        widgetPanel.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+      }
+    }
+
+    function dragEnd(e) {
+      initialX = currentX;
+      initialY = currentY;
+      isDragging = false;
+      widgetHeader.style.cursor = 'grab';
+    }
+
+    function openWidgetPopup() {
+      widgetPanel.classList.add('open');
+      widgetPanel.style.transform = `translate3d(${xOffset}px, ${yOffset}px, 0)`;
+    }
+
+    // Listen for messages from the 8x8 iframe (CTI postMessage API)
+    window.addEventListener('message', function (e) {
+      const d = e.data;
+      if (!d || !d.type) return;
+
+      if (d.type === 'CALL_RINGING') {
+        // "Pops the customer record" -> Navigate to Contact Detail view
+        document.querySelector('.contact-grid').style.display = 'none';
+        if (document.getElementById('call-log')) document.getElementById('call-log').classList.remove('visible');
+        document.getElementById('contact-detail-view').style.display = 'block';
+
+        document.getElementById('detail-name').textContent = d.callerName;
+        document.getElementById('detail-phone').textContent = d.callerNum;
+        document.getElementById('detail-initials').textContent = d.initials;
+
+        // Auto pop/open the 8x8 dialer panel!
+        openWidgetPopup();
+
+        // Trigger Google Chrome incoming call notification toast!
+        const toast = document.getElementById('chrome-notification');
+        if (toast) {
+          const titleDiv = toast.querySelector('div:last-child div:nth-child(2)');
+          const textDiv = toast.querySelector('div:last-child div:nth-child(3)');
+          if (titleDiv) {
+            titleDiv.innerHTML = `<span style="background:#c1f72c; color:#000; padding:1px 4px; border-radius:3px; font-size:11px; margin-right:6px;">8x8</span> ${d.callerName} - ${d.callerNum}`;
+          }
+          if (textDiv) {
+            textDiv.textContent = 'Incoming call';
+          }
+          toast.classList.add('show');
+        }
+      }
+
+      if (d.type === 'CALL_ANSWERED') {
+        // Hide incoming call notification toast
+        const toast = document.getElementById('chrome-notification');
+        if (toast) {
+          toast.classList.remove('show');
+        }
+
+        if (document.getElementById('log-txn')) {
+          document.getElementById('log-txn').textContent = 'TXN-' + Date.now();
+          document.getElementById('log-start').textContent = new Date().toLocaleTimeString();
+        }
+      }
+
+      if (d.type === 'CALL_ENDED') {
+        if (document.getElementById('log-end')) {
+          document.getElementById('log-end').textContent = new Date().toLocaleTimeString();
+          document.getElementById('log-dur').textContent = d.duration;
+          document.getElementById('log-disp').textContent = d.disposition || 'Not set';
+          document.getElementById('log-notes').textContent = d.notes || 'None';
+          document.getElementById('log-record').textContent = d.callerName;
+        }
+      }
+
+      if (d.type === 'WRAP_UP') {
+        document.querySelector('.contact-grid').style.display = 'none';
+        document.getElementById('contact-detail-view').style.display = 'none';
+
+        // Show the Calls Module view (like in the screenshot)
+        document.getElementById('calls-module-view').style.display = 'block';
+
+        // Update the fields dynamically
+        const title = d.callerName === 'Unknown' ? 'Unknown' : d.callerName;
+        document.getElementById('call-mod-title').textContent = title;
+        document.getElementById('call-mod-from').textContent = d.callerNum;
+        document.getElementById('call-mod-subject').value = 'Call with ' + d.callerNum;
+        document.getElementById('call-mod-hist').textContent = 'Call with ' + d.callerNum;
+
+        // Use a realistic date string like the screenshot
+        const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        document.getElementById('call-mod-start').textContent = dateStr;
+      }
+    });
+
+    // Click to dial — sends message INTO the iframe
+    function dialContact(name, num, initials) {
+      const iframe = document.getElementById('widget-iframe');
+      openWidgetPopup();
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({
+          type: 'OUTBOUND_DIAL',
+          callerName: name,
+          callerNum: num,
+          initials: initials
+        }, '*');
+      }
+    }
+
+    // Auto-play demo script disabled for direct manual CRM interaction.
+
+  </script>
+
+  <!-- Fake Cursor Removed -->
+
+</body>
+
+</html>

@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>8x8 Integration</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: #f4f5f7;
+      color: #333;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Top Navigation Bar */
+    .top-nav {
+      background: #fff;
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid #ddd;
+      gap: 12px;
+    }
+
+    .hamburger {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .hamburger div {
+      width: 16px;
+      height: 2px;
+      background: #666;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      background: #d11222; /* red for busy */
+      border-radius: 50%;
+    }
+
+    .stop-new-btn {
+      background: #444;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: auto;
+    }
+
+    .top-icons {
+      display: flex;
+      gap: 10px;
+      color: #666;
+      font-size: 14px;
+    }
+
+    /* Main Container */
+    .main-container {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Left Sidebar */
+    .left-sidebar {
+      width: 45px;
+      background: #fff;
+      border-right: 1px solid #ddd;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 15px;
+      gap: 20px;
+      color: #666;
+    }
+
+    .sidebar-icon {
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .sidebar-icon.active {
+      color: #d11222;
+    }
+
+    /* Call Content Area */
+    .call-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      position: relative;
+    }
+
+    /* Active Call Section */
+    .active-call {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-bottom: 1px solid #eee;
+    }
+
+    .call-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+
+    .avatar-wrapper {
+      position: relative;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+    }
+
+    .avatar-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 14px;
+      height: 14px;
+      background: #333;
+      color: #fff;
+      font-size: 9px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .call-title {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .call-number {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .call-timer {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .header-icons {
+      margin-left: auto;
+      display: flex;
+      gap: 10px;
+      color: #666;
+    }
+
+    .header-icons .red-phone {
+      color: #d11222;
+    }
+
+    .big-number {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px 25px;
+      margin-bottom: 24px;
+      text-align: center;
+      color: #555;
+    }
+
+    .action-icon {
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .action-icon:hover {
+      color: #000;
+    }
+
+    .hangup-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #d11222;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(209, 18, 34, 0.3);
+      border: none;
+      margin-bottom: 12px;
+    }
+
+    .collapse-text {
+      font-size: 11px;
+      color: #666;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid #ddd;
+      padding: 0 16px;
+    }
+
+    .tab {
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #666;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .tab.active {
+      color: #0052cc;
+    }
+
+    .tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #0052cc;
+    }
+
+    .tab-disposition {
+      color: #d11222;
+    }
+
+    /* Tab Content */
+    .tab-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 12px;
+    }
+
+    .info-label {
+      color: #666;
+    }
+
+    .info-value {
+      font-weight: 500;
+      color: #333;
+      text-align: right;
+    }
+
+    /* Matches Modal */
+    .matches-modal {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      border: 1px solid #eee;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      display: none;
+    }
+
+    .matches-modal.visible {
+      display: flex;
+    }
+
+    .matches-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px;
+      font-weight: 600;
+      font-size: 14px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .matches-close {
+      cursor: pointer;
+      color: #666;
+    }
+
+    .matches-search {
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #eee;
+      color: #666;
+    }
+
+    .matches-search input {
+      border: none;
+      outline: none;
+      font-size: 14px;
+      width: 100%;
+    }
+
+    .matches-body {
+      padding: 24px 16px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    /* Idle State */
+    .idle-state {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      gap: 16px;
+    }
+
+    .simulate-btn {
+      background: #0052cc;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    
+    .incoming-state {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      gap: 16px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <div class="top-nav">
+    <div class="hamburger">
+      <div></div><div></div><div></div>
+    </div>
+    <div class="status-badge" onclick="toggleMatches()">
+      <div class="status-dot"></div>
+      <span id="nav-timer">0m 00s</span>
+    </div>
+    <button class="stop-new-btn">Stop new</button>
+    <div class="top-icons">
+      <span>▤</span>
+      <span>🔔</span>
+    </div>
+  </div>
+
+  <div class="main-container">
+    <!-- Left Sidebar -->
+    <div class="left-sidebar">
+      <div class="sidebar-icon active">📞</div>
+      <div class="sidebar-icon">⨁</div>
+      <div class="sidebar-icon">👤</div>
+    </div>
+
+    <!-- Call Content -->
+    <div class="call-content">
+      
+      <!-- IDLE STATE (hidden during call) -->
+      <div class="idle-state" id="idle-view">
+        <div style="font-size: 40px;">📞</div>
+        <div style="color:#666">Ready for calls</div>
+        <button class="simulate-btn" onclick="startRinging()">Simulate Incoming Call</button>
+      </div>
+
+      <!-- INCOMING STATE -->
+      <div class="incoming-state" id="incoming-view">
+        <div style="font-size: 40px; animation: ring 0.5s infinite alternate;">📳</div>
+        <h2 id="inc-num">2093405985</h2>
+        <div style="color:#666">Incoming Call...</div>
+        <div style="display:flex; gap:10px; margin-top:20px;">
+          <button style="background:#3fb950; color:#fff; border:none; padding:10px 20px; border-radius:4px; font-weight:bold; cursor:pointer;" onclick="answerCall()">Answer</button>
+          <button style="background:#d11222; color:#fff; border:none; padding:10px 20px; border-radius:4px; font-weight:bold; cursor:pointer;" onclick="resetToIdle()">Reject</button>
+        </div>
+      </div>
+
+      <!-- ACTIVE CALL VIEW -->
+      <div id="active-view" style="display: none; height: 100%; flex-direction: column;">
+        <div class="active-call">
+          <div class="call-header">
+            <div class="avatar-wrapper">
+              <div class="avatar">👤</div>
+              <div class="avatar-badge">0</div>
+            </div>
+            <div class="call-title">
+              <div class="call-number" id="act-num">2093405985</div>
+              <div class="call-timer" id="act-timer">00:05</div>
+            </div>
+            <div class="header-icons">
+              <span>🔇</span>
+              <span>⏸</span>
+              <span class="red-phone">☎</span>
+            </div>
+          </div>
+
+          <div class="big-number" id="big-num">2093405985</div>
+
+          <div class="action-grid">
+            <div class="action-icon">🔇</div>
+            <div class="action-icon">⏸</div>
+            <div class="action-icon">▶</div>
+            <div class="action-icon">◯</div>
+            <div class="action-icon">▦</div>
+            <div class="action-icon">📞⁺</div>
+            <div class="action-icon">👤⁺</div>
+            <div class="action-icon" style="font-size:12px; font-weight:bold; display:flex; align-items:center; justify-content:center;">SMS</div>
+          </div>
+
+          <button class="hangup-btn" onclick="hangUp()">☎</button>
+          <div class="collapse-text">^ Collapse call controls</div>
+        </div>
+
+        <div class="tabs">
+          <div class="tab active" onclick="switchTab('info', this)">Info</div>
+          <div class="tab" onclick="switchTab('notes', this)">Notes</div>
+          <div class="tab tab-disposition" onclick="switchTab('disposition', this)">* Disposition</div>
+        </div>
+
+        <div class="tab-content">
+          <!-- INFO TAB PANE -->
+          <div id="tab-info" class="tab-pane">
+            <div class="info-row"><span class="info-label">Original phone number</span><span class="info-value" id="info-orig">+12093405985</span></div>
+            <div class="info-row"><span class="info-label">Caller name</span><span class="info-value" id="info-name">Pat Lee</span></div>
+            <div class="info-row"><span class="info-label">Phone number</span><span class="info-value" id="info-phone">2093405985</span></div>
+            <div class="info-row"><span class="info-label">Channel name</span><span class="info-value">acme-sales-phone-chan...</span></div>
+            <div class="info-row"><span class="info-label">Channel number</span><span class="info-value">12093405984</span></div>
+            <div class="info-row"><span class="info-label">Queue</span><span class="info-value">Acme-Support-phone-queue</span></div>
+            <div class="info-row"><span class="info-label">Wait time</span><span class="info-value">00:09</span></div>
+            <div class="info-row"><span class="info-label">Transaction ID</span><span class="info-value">4509</span></div>
+          </div>
+
+          <!-- NOTES TAB PANE -->
+          <div id="tab-notes" class="tab-pane" style="display: none;">
+            <!-- NOTES SECTION -->
+            <h3 style="margin-bottom:10px;">Call Notes</h3>
+            <textarea
+              id="call-notes"
+              placeholder="Enter notes here..."
+              style="
+                width:100%;
+                height:120px;
+                padding:10px;
+                border:1px solid #ddd;
+                border-radius:6px;
+                resize:none;
+                margin-bottom:20px;
+              "
+            ></textarea>
+          </div>
+
+          <!-- DISPOSITION TAB PANE -->
+          <div id="tab-disposition" class="tab-pane" style="display: none;">
+            <!-- DISPOSITION -->
+            <h3 style="margin-bottom:10px;">Disposition</h3>
+            <select
+              id="disposition"
+              style="
+                width:100%;
+                padding:10px;
+                border:1px solid #ddd;
+                border-radius:6px;
+                margin-bottom:20px;
+              "
+            >
+              <option value="">Select</option>
+              <option value="Resolved">Resolved</option>
+              <option value="Escalated">Escalated</option>
+              <option value="Follow Up">Follow Up</option>
+              <option value="No Response">No Response</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- MATCHES MODAL (Overlay) -->
+      <div class="matches-modal" id="matches-modal">
+        <div class="matches-header">
+          <span>Matches</span>
+          <span class="matches-close" onclick="toggleMatches()">✕</span>
+        </div>
+        <div class="matches-search">
+          <span>🔍</span>
+          <input type="text" id="match-input" value="2093405985" readonly>
+        </div>
+        <div class="matches-body" id="match-result">
+          No matches found.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <style>
+    @keyframes ring {
+      from { transform: rotate(-15deg); }
+      to { transform: rotate(15deg); }
+    }
+  </style>
+
+  <script>
+    let caller = {
+      name: 'Unknown',
+      num: '9999999999',
+      initials: 'UN',
+      isMatch: false
+    };
+    let activeInterval;
+    let seconds = 0;
+
+    function sendToCRM(msg) {
+      if (window.opener && !window.opener.closed) {
+        window.opener.postMessage(msg, '*');
+      } else if (window.parent) {
+        window.parent.postMessage(msg, '*');
+      }
+    }
+
+    function toggleMatches() {
+      const m = document.getElementById('matches-modal');
+      m.classList.toggle('visible');
+    }
+
+    function selectMatch(name, initials) {
+      caller.name = name;
+      caller.initials = initials;
+      caller.isMatch = true;
+      
+      // Update UI elements in widget
+      document.getElementById('info-name').textContent = name;
+      if (document.getElementById('act-num')) {
+        document.getElementById('act-num').textContent = name;
+      }
+      if (document.getElementById('big-num')) {
+        document.getElementById('big-num').textContent = name;
+      }
+      
+      // Hide the matches modal
+      document.getElementById('matches-modal').classList.remove('visible');
+      
+      // Trigger a screen pop in Zoho CRM parent page for the selected contact!
+      sendToCRM({
+        type: 'CALL_RINGING',
+        callerName: name,
+        callerNum: caller.num,
+        initials: initials
+      });
+    }
+
+    function startRinging() {
+      // Simulate incoming call
+      document.getElementById('idle-view').style.display = 'none';
+      document.getElementById('incoming-view').style.display = 'flex';
+      
+      document.getElementById('inc-num').textContent = caller.num;
+      document.getElementById('match-input').value = caller.num;
+      
+      if (caller.num === "9999999999") {
+        document.getElementById('match-result').innerHTML = `
+          <b>Multiple Matches Found:</b>
+          <br><br>
+          <div style="padding: 6px 10px; margin-bottom: 8px; border: 1px solid #ddd; border-radius: 4px; background: #f9f9f9; cursor: pointer; hover: background: #eee;" onclick="selectMatch('Pat Lee', 'PL')">
+            👤 <b>Pat Lee</b> (Zoho CRM Contact)
+          </div>
+          <div style="padding: 6px 10px; margin-bottom: 8px; border: 1px solid #ddd; border-radius: 4px; background: #f9f9f9; cursor: pointer; hover: background: #eee;" onclick="selectMatch('John Doe', 'JD')">
+            👤 <b>John Doe</b> (Zoho CRM Contact)
+          </div>
+          <div style="padding: 6px 10px; margin-bottom: 8px; border: 1px solid #ddd; border-radius: 4px; background: #f9f9f9; cursor: pointer; hover: background: #eee;" onclick="selectMatch('Jane Smith', 'JS')">
+            👤 <b>Jane Smith</b> (Zoho CRM Contact)
+          </div>
+        `;
+      } else if (caller.name !== 'Pat Lee' && caller.name !== 'Unknown') {
+        document.getElementById('match-result').innerHTML = `
+          <b>1 Match Found:</b>
+          <br><br>
+          ${caller.name}
+          <br>
+          Zoho CRM Contact
+        `;
+      } else {
+        document.getElementById('match-result').innerHTML = `No matches found.`;
+      }
+      document.getElementById('info-name').textContent = caller.name;
+
+      // Automatically show the matches modal to mimic screenshot 2 behavior!
+      document.getElementById('matches-modal').classList.add('visible');
+
+      // Trigger Screen Pop in CRM while ringing!
+      sendToCRM({
+        type: 'CALL_RINGING',
+        callerName: caller.name,
+        callerNum: caller.num,
+        initials: caller.initials
+      });
+    }
+
+    function answerCall() {
+      document.getElementById('incoming-view').style.display = 'none';
+      document.getElementById('active-view').style.display = 'flex';
+      
+      document.getElementById('act-num').textContent = caller.num;
+      document.getElementById('big-num').textContent = caller.num;
+      document.getElementById('info-orig').textContent = '+' + caller.num;
+      document.getElementById('info-phone').textContent = caller.num;
+      
+      seconds = 0;
+      activeInterval = setInterval(() => {
+        seconds++;
+        const formatted = String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+        document.getElementById('act-timer').textContent = formatted;
+        document.getElementById('nav-timer').textContent = `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, '0')}s`;
+      }, 1000);
+
+      sendToCRM({
+        type: 'CALL_ANSWERED',
+        callerName: caller.name,
+        callerNum: caller.num,
+        initials: caller.initials
+      });
+    }
+
+    function hangUp() {
+      clearInterval(activeInterval);
+      sendToCRM({
+        type: 'CALL_ENDED',
+        callerName: caller.name,
+        callerNum: caller.num,
+        duration: document.getElementById('act-timer').textContent,
+        disposition: document.getElementById('disposition').value,
+        notes: document.getElementById('call-notes').value
+      });
+      
+      // Auto wrap up
+      setTimeout(() => {
+        sendToCRM({ type: 'WRAP_UP' });
+        resetToIdle();
+      }, 1500);
+    }
+
+    function switchTab(tabId, el) {
+      // Deactivate all tabs
+      const tabs = document.querySelectorAll('.tabs .tab');
+      tabs.forEach(t => t.classList.remove('active'));
+      
+      // Activate clicked tab
+      el.classList.add('active');
+      
+      // Hide all tab panes
+      const panes = document.querySelectorAll('.tab-content .tab-pane');
+      panes.forEach(p => p.style.display = 'none');
+      
+      // Show selected tab pane
+      document.getElementById('tab-' + tabId).style.display = 'block';
+    }
+
+    function resetToIdle() {
+      clearInterval(activeInterval);
+      document.getElementById('active-view').style.display = 'none';
+      document.getElementById('incoming-view').style.display = 'none';
+      document.getElementById('matches-modal').classList.remove('visible');
+      document.getElementById('idle-view').style.display = 'flex';
+      document.getElementById('nav-timer').textContent = '0m 00s';
+      seconds = 0;
+      
+      // Reset active tab back to Info
+      const infoTabHeader = document.querySelector('.tabs .tab:first-child');
+      if (infoTabHeader) {
+        switchTab('info', infoTabHeader);
+      }
+
+      // Notify parent CRM that call was terminated/rejected
+      sendToCRM({ type: 'CALL_ENDED', callerName: caller.name, callerNum: caller.num, duration: '00:00' });
+    }
+
+    // Listen for click-to-dial or auto triggers from Zoho CRM
+    window.addEventListener('message', function (e) {
+      const d = e.data;
+      if (d && d.type === 'OUTBOUND_DIAL') {
+        caller = { name: d.callerName, num: d.callerNum, initials: d.initials, isMatch: true };
+        // Immediately answer for outbound
+        document.getElementById('idle-view').style.display = 'none';
+        answerCall();
+        document.getElementById('matches-modal').classList.remove('visible');
+      } else if (d && d.type === 'TRIGGER_INCOMING_CALL') {
+        startRinging();
+      }
+    });
+  </script>
+</body>
+</html>

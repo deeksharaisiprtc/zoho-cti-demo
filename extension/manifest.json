@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "8x8 Zoho Simulation",
+  "version": "1.0",
+  "description": "Injects the 8x8 widget into Zoho CRM for demonstration purposes.",
+  "permissions": [],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://crm.zoho.com/*",
+        "*://crm.zoho.in/*",
+        "*://*.zoho.com/crm/*",
+        "*://*.zoho.in/crm/*"
+      ],
+      "js": [
+        "content.js"
+      ]
+    }
+  ]
+}
